@@ -1,0 +1,288 @@
+---
+title: Configuration
+description: Configure Finda Documentation settings and customize your documentation space
+---
+
+## Configuration Overview
+
+Finda Documentation offers extensive configuration options to customize your documentation space according to your organization's needs. From basic settings like branding and themes to advanced features like custom domains and integrations, you can tailor the platform to fit your workflow.
+
+<Callout kind="tip">
+  Most configuration changes take effect immediately, but some advanced settings may require a short propagation time.
+</Callout>
+
+## Basic Settings
+
+Start with the fundamental settings that define your documentation space's identity and behavior.
+
+<Steps>
+  <Step title="Access Settings" icon="settings">
+    Navigate to the Settings section in your Finda dashboard.
+  </Step>
+  <Step title="Update Profile" icon="user">
+    Configure your organization name, description, and contact information.
+  </Step>
+  <Step title="Set Branding" icon="palette">
+    Upload logos and choose color schemes for your documentation.
+  </Step>
+</Steps>
+
+<Tabs>
+  <Tab title="Organization" icon="building">
+    | Setting | Description | Default |
+    |---------|-------------|---------|
+    | Name | Your organization name | Untitled Organization |
+    | Description | Brief description | None |
+    | Website | Organization website URL | None |
+    | Logo | Organization logo image | Finda default |
+  </Tab>
+  <Tab title="Branding" icon="palette">
+    | Setting | Description | Options |
+    |---------|-------------|---------|
+    | Theme | Color scheme | Light, Dark, Auto |
+    | Accent Color | Primary brand color | Hex color picker |
+    | Font | Documentation font | System, Sans-serif, Serif |
+    | Custom CSS | Additional styling | CSS code editor |
+  </Tab>
+</Tabs>
+
+## Access Control
+
+Configure who can access your documentation and what they can do with it.
+
+<Expandable title="User Roles and Permissions" default-open="true">
+  <Columns cols={2}>
+    <Card title="Admin" icon="crown" href="#roles">
+      Full access to all settings and content. Can manage users and billing.
+    </Card>
+    <Card title="Editor" icon="edit" href="#roles">
+      Can create, edit, and publish documentation. Cannot modify settings.
+    </Card>
+    <Card title="Viewer" icon="eye" href="#roles">
+      Read-only access to published documentation.
+    </Card>
+    <Card title="Contributor" icon="user-plus" href="#roles">
+      Can suggest edits but cannot publish without approval.
+    </Card>
+  </Columns>
+</Expandable>
+
+<Steps>
+  <Step title="Invite Users" icon="user-plus">
+    Add team members by email address from the Team section.
+  </Step>
+  <Step title="Assign Roles" icon="user-check">
+    Choose appropriate roles for each user based on their responsibilities.
+  </Step>
+  <Step title="Set Permissions" icon="lock">
+    Configure granular permissions for specific projects or sections.
+  </Step>
+</Steps>
+
+## Custom Domain
+
+Host your documentation on your own domain for a more professional appearance.
+
+<CodeGroup tabs="DNS Setup,SSL Certificate">
+  ```bash
+# Add CNAME record to your DNS settings
+# Replace 'docs.yourcompany.com' with your desired subdomain
+
+CNAME docs.yourcompany.com docs.finda.com
+```
+  ```bash
+# SSL certificate is automatically provisioned
+# No additional configuration required
+# Certificate renews automatically
+```
+</CodeGroup>
+
+<ExpandableGroup>
+  <Expandable title="Domain Verification" default-open="false">
+    After adding the DNS record, Finda will verify domain ownership. This process can take up to 48 hours.
+  </Expandable>
+  <Expandable title="SSL Configuration" default-open="false">
+    Finda automatically provisions and manages SSL certificates for custom domains using Let's Encrypt.
+  </Expandable>
+</ExpandableGroup>
+
+## Integrations
+
+Connect Finda Documentation with your existing tools and workflows.
+
+<Tabs>
+  <Tab title="GitHub" icon="github">
+    Sync documentation with GitHub repositories for version control and collaboration.
+
+    ```javascript
+const { Octokit } = require('@octokit/rest');
+const octokit = new Octokit({ auth: process.env.GITHUB_TOKEN });
+
+// Sync documentation changes to GitHub
+await octokit.repos.createOrUpdateFileContents({
+  owner: 'your-org',
+  repo: 'docs',
+  path: 'api-reference.md',
+  message: 'Update API reference',
+  content: Buffer.from('# API Reference\n...').toString('base64')
+});
+```
+  </Tab>
+  <Tab title="Slack" icon="message-square">
+    Receive notifications about documentation updates and collaborate in Slack channels.
+
+    ```python
+import slack_sdk
+
+client = slack_sdk.WebClient(token='YOUR_SLACK_TOKEN')
+
+# Post documentation update notification
+client.chat_postMessage(
+    channel='#docs',
+    text='New documentation update: API changes in v2.0',
+    attachments=[{
+        'title': 'View Changes',
+        'title_link': 'https://docs.yourcompany.com/changelog'
+    }]
+)
+```
+  </Tab>
+  <Tab title="Webhook" icon="webhook">
+    Set up webhooks to trigger actions when documentation is updated.
+
+    ```bash
+curl -X POST \
+  https://api.finda.com/v1/webhooks \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "url": "https://your-app.com/webhook/docs-updated",
+    "events": ["document.created", "document.updated"],
+    "secret": "your-webhook-secret"
+  }'
+```
+  </Tab>
+</Tabs>
+
+## API Configuration
+
+Customize API behavior and limits for your documentation space.
+
+<Expandable title="Rate Limiting" default-open="true">
+  | Plan | Requests/Minute | Requests/Hour |
+  |------|-----------------|----------------|
+  | Free | 100 | 1,000 |
+  | Pro | 1,000 | 10,000 |
+  | Enterprise | 10,000 | 100,000 |
+</Expandable>
+
+<CodeGroup tabs="Global Settings,Project Settings">
+  ```json
+{
+  "rateLimit": {
+    "requestsPerMinute": 1000,
+    "requestsPerHour": 10000
+  },
+  "cors": {
+    "allowedOrigins": ["https://yourapp.com"],
+    "allowedMethods": ["GET", "POST", "PUT", "DELETE"]
+  }
+}
+```
+  ```json
+{
+  "projectId": "docs-project-123",
+  "settings": {
+    "private": true,
+    "requireAuth": true,
+    "allowedDomains": ["yourcompany.com"]
+  }
+}
+```
+</CodeGroup>
+
+<Callout kind="info">
+  API configuration changes may take up to 5 minutes to propagate globally.
+</Callout>
+
+## Backup and Export
+
+Ensure your documentation is safe with automated backups and export options.
+
+<Steps>
+  <Step title="Enable Backups" icon="download">
+    Configure automatic daily backups in the Backup section.
+  </Step>
+  <Step title="Choose Storage" icon="database">
+    Select where to store backups: Finda cloud, AWS S3, or Google Cloud Storage.
+  </Step>
+  <Step title="Export Data" icon="file-export">
+    Export your documentation in various formats including PDF, HTML, and JSON.
+  </Step>
+</Steps>
+
+<ExpandableGroup>
+  <Expandable title="Backup Retention" default-open="false">
+    Backups are retained for 30 days by default. Enterprise plans offer extended retention up to 1 year.
+  </Expandable>
+  <Expandable title="Export Formats" default-open="false">
+    Available export formats include Markdown, HTML, PDF, and JSON for API documentation.
+  </Expandable>
+</ExpandableGroup>
+
+## Advanced Configuration
+
+For power users, Finda offers advanced configuration options through configuration files and APIs.
+
+<CodeGroup tabs="YAML Config,JavaScript Config">
+  ```yaml
+# finda.config.yaml
+organization:
+  name: "Your Company"
+  domain: "docs.yourcompany.com"
+  theme: "custom"
+
+integrations:
+  github:
+    repo: "your-org/docs"
+    branch: "main"
+  slack:
+    webhook: "https://hooks.slack.com/..."
+
+api:
+  rateLimit:
+    perMinute: 1000
+    perHour: 10000
+```
+  ```javascript
+// finda.config.js
+module.exports = {
+  organization: {
+    name: 'Your Company',
+    domain: 'docs.yourcompany.com',
+    theme: 'custom'
+  },
+  integrations: {
+    github: {
+      repo: 'your-org/docs',
+      branch: 'main'
+    },
+    slack: {
+      webhook: 'https://hooks.slack.com/...'
+    }
+  },
+  api: {
+    rateLimit: {
+      perMinute: 1000,
+      perHour: 10000
+    }
+  }
+};
+```
+</CodeGroup>
+
+<Callout kind="warning">
+  Advanced configuration changes should be tested in a development environment before applying to production.
+</Callout>
+
+By properly configuring Finda Documentation, you can create a documentation space that perfectly matches your organization's needs and workflows.

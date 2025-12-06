@@ -1,0 +1,423 @@
+---
+title: Integrations
+description: Connect Finda Documentation with your favorite tools and services
+---
+
+## Integrations Overview
+
+Finda Documentation integrates seamlessly with popular development tools, version control systems, communication platforms, and CI/CD pipelines. These integrations help automate workflows, keep documentation in sync, and improve team collaboration.
+
+<Columns cols={3}>
+  <Card title="Version Control" icon="git-branch" href="#version-control">
+    Sync documentation with Git repositories for version control and collaboration.
+  </Card>
+  <Card title="Communication" icon="message-square" href="#communication">
+    Receive updates and collaborate through Slack, Microsoft Teams, and more.
+  </Card>
+  <Card title="CI/CD" icon="zap" href="#ci-cd">
+    Automate documentation updates as part of your deployment pipeline.
+  </Card>
+</Columns>
+
+## Version Control Integration
+
+Connect your documentation to Git repositories for version control, branching, and collaborative editing.
+
+<Tabs>
+  <Tab title="GitHub" icon="github">
+    Integrate with GitHub for pull request reviews and issue tracking.
+
+    <Steps>
+      <Step title="Connect Repository" icon="link">
+        Link your GitHub repository in Finda settings.
+      </Step>
+      <Step title="Configure Webhooks" icon="webhook">
+        Set up webhooks to sync changes automatically.
+      </Step>
+      <Step title="Create Pull Requests" icon="git-pull-request">
+        Documentation changes trigger PRs for review.
+      </Step>
+    </Steps>
+
+    ```javascript
+const { Octokit } = require('@octokit/rest');
+const octokit = new Octokit({ auth: process.env.GITHUB_TOKEN });
+
+// Create a pull request for documentation changes
+await octokit.pulls.create({
+  owner: 'your-org',
+  repo: 'docs',
+  title: 'Update API documentation',
+  head: 'feature/docs-update',
+  base: 'main',
+  body: 'Updated API reference with new endpoints'
+});
+```
+  </Tab>
+  <Tab title="GitLab" icon="git-branch">
+    Use GitLab for self-hosted version control integration.
+
+    <Steps>
+      <Step title="Add GitLab Integration" icon="plus">
+        Configure GitLab connection in Finda integrations.
+      </Step>
+      <Step title="Set Access Token" icon="key">
+        Generate and configure GitLab personal access token.
+      </Step>
+      <Step title="Enable Merge Requests" icon="git-merge">
+        Allow documentation updates through merge requests.
+      </Step>
+    </Steps>
+
+    ```python
+import gitlab
+
+gl = gitlab.Gitlab('https://gitlab.com', private_token='YOUR_TOKEN')
+
+# Create a merge request
+project = gl.projects.get('your-project/docs')
+mr = project.mergerequests.create({
+    'source_branch': 'feature/new-docs',
+    'target_branch': 'main',
+    'title': 'Add new documentation section',
+    'description': 'Added comprehensive guide for API integration'
+})
+```
+  </Tab>
+</Tabs>
+
+<Expandable title="Version Control Best Practices" default-open="false">
+  - Use feature branches for documentation updates
+  - Require pull request reviews for major changes
+  - Keep documentation version history in sync with code versions
+  - Automate documentation deployment on merge to main branch
+</Expandable>
+
+## Communication Tools
+
+Stay connected with your team through integrations with popular communication platforms.
+
+<Tabs>
+  <Tab title="Slack" icon="message-square">
+    Get notifications about documentation updates in Slack channels.
+
+    <CodeGroup tabs="Webhook Setup,Message Format">
+      ```bash
+curl -X POST \
+  'https://slack.com/api/chat.postMessage' \
+  -H 'Authorization: Bearer YOUR_SLACK_TOKEN' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "channel": "#documentation",
+    "text": "New documentation update available",
+    "attachments": [
+      {
+        "title": "View Changes",
+        "title_link": "https://docs.yourcompany.com/changelog"
+      }
+    ]
+  }'
+```
+      ```json
+{
+  "channel": "#docs",
+  "blocks": [
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "📚 *Documentation Updated*\nNew API endpoints added to the reference."
+      }
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "View Docs"
+        },
+        "url": "https://docs.yourcompany.com/api"
+      ]
+    }
+  ]
+}
+```
+    </CodeGroup>
+  </Tab>
+  <Tab title="Microsoft Teams" icon="users">
+    Integrate with Microsoft Teams for real-time collaboration.
+
+    ```javascript
+const { TeamsWebhook } = require('ms-teams-webhook');
+
+const webhook = new TeamsWebhook(process.env.TEAMS_WEBHOOK_URL);
+
+await webhook.send({
+  '@type': 'MessageCard',
+  '@context': 'https://schema.org/extensions',
+  'summary': 'Documentation Updated',
+  'sections': [{
+    'activityTitle': 'New documentation changes',
+    'activitySubtitle': 'API reference updated',
+    'activityImage': 'https://docs.yourcompany.com/logo.png',
+    'facts': [
+      { 'name': 'Updated by', 'value': 'John Doe' },
+      { 'name': 'Version', 'value': 'v2.1.0' }
+    ],
+    'potentialAction': [{
+      '@type': 'OpenUri',
+      'name': 'View Changes',
+      'targets': [{ 'os': 'default', 'uri': 'https://docs.yourcompany.com/changelog' }]
+    }]
+  }]
+});
+```
+  </Tab>
+</Tabs>
+
+<Callout kind="tip">
+  Configure different notification channels for various types of updates, such as breaking changes vs. minor improvements.
+</Callout>
+
+## CI/CD Integration
+
+Automate documentation updates as part of your continuous integration and deployment pipelines.
+
+<ExpandableGroup>
+  <Expandable title="GitHub Actions" default-open="true">
+    <Steps>
+      <Step title="Create Workflow" icon="play">
+        Add a GitHub Actions workflow file to your repository.
+      </Step>
+      <Step title="Configure Finda API" icon="settings">
+        Set up API credentials as GitHub secrets.
+      </Step>
+      <Step title="Deploy on Push" icon="upload">
+        Trigger documentation updates when code changes are merged.
+      </Step>
+    </Steps>
+
+    ```yaml
+# .github/workflows/docs.yml
+name: Update Documentation
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Update Finda Docs
+        run: |
+          curl -X POST \
+            https://api.finda.com/v1/projects/${PROJECT_ID}/sync \
+            -H 'Authorization: Bearer ${{ secrets.FINDA_API_KEY }}'
+```
+  </Expandable>
+  <Expandable title="Jenkins Pipeline" default-open="false">
+    Integrate with Jenkins for enterprise CI/CD workflows.
+
+    ```groovy
+pipeline {
+    agent any
+    stages {
+        stage('Build') {
+            steps {
+                sh 'npm run build'
+            }
+        }
+        stage('Update Docs') {
+            steps {
+                script {
+                    def response = httpRequest(
+                        url: 'https://api.finda.com/v1/projects/${PROJECT_ID}/sync',
+                        httpMode: 'POST',
+                        customHeaders: [[name: 'Authorization', value: 'Bearer ' + env.FINDA_API_KEY]]
+                    )
+                    echo "Documentation updated: ${response.status}"
+                }
+            }
+        }
+    }
+}
+```
+  </Expandable>
+</ExpandableGroup>
+
+## API Integrations
+
+Connect Finda with external APIs and services to enhance functionality.
+
+<Tabs>
+  <Tab title="Webhooks" icon="webhook">
+    Set up webhooks to trigger actions when documentation events occur.
+
+    ```javascript
+const express = require('express');
+const crypto = require('crypto');
+
+const app = express();
+app.use(express.json());
+
+app.post('/webhook/docs', (req, res) => {
+  const signature = req.headers['x-finda-signature'];
+  const expectedSignature = crypto
+    .createHmac('sha256', process.env.WEBHOOK_SECRET)
+    .update(JSON.stringify(req.body))
+    .digest('hex');
+
+  if (signature !== expectedSignature) {
+    return res.status(401).send('Invalid signature');
+  }
+
+  // Process webhook payload
+  console.log('Documentation event:', req.body.event);
+  res.sendStatus(200);
+});
+
+app.listen(3000);
+```
+  </Tab>
+  <Tab title="REST API" icon="code">
+    Use the Finda REST API to programmatically manage documentation.
+
+    ```python
+import requests
+
+class FindaClient:
+    def __init__(self, api_key):
+        self.api_key = api_key
+        self.base_url = 'https://api.finda.com/v1'
+        self.session = requests.Session()
+        self.session.headers.update({
+            'Authorization': f'Bearer {api_key}',
+            'Content-Type': 'application/json'
+        })
+
+    def get_projects(self):
+        response = self.session.get(f'{self.base_url}/projects')
+        return response.json()
+
+    def create_document(self, project_id, title, content):
+        payload = {
+            'title': title,
+            'content': content,
+            'projectId': project_id
+        }
+        response = self.session.post(f'{self.base_url}/documents', json=payload)
+        return response.json()
+
+# Usage
+client = FindaClient('YOUR_API_KEY')
+projects = client.get_projects()
+print(f'Available projects: {projects}')
+```
+  </Tab>
+</Tabs>
+
+<Expandable title="Webhook Events" default-open="false">
+  | Event | Description |
+  |-------|-------------|
+  | `document.created` | New document added |
+  | `document.updated` | Document content changed |
+  | `document.deleted` | Document removed |
+  | `project.created` | New project created |
+  | `user.invited` | Team member invited |
+</Expandable>
+
+## Custom Integrations
+
+Build custom integrations using Finda's extensive API and webhook system.
+
+<Steps>
+  <Step title="Review API Documentation" icon="book-open">
+    Study the Finda API reference to understand available endpoints.
+  </Step>
+  <Step title="Design Integration Logic" icon="lightbulb">
+    Plan how your integration will interact with Finda.
+  </Step>
+  <Step title="Implement Authentication" icon="key">
+    Set up secure API key or OAuth authentication.
+  </Step>
+  <Step title="Test Integration" icon="check-circle">
+    Thoroughly test your integration in a development environment.
+  </Step>
+  <Step title="Deploy and Monitor" icon="rocket">
+    Deploy your integration and monitor its performance.
+  </Step>
+</Steps>
+
+<Callout kind="warning">
+  Always implement proper error handling and rate limiting when building custom integrations.
+</Callout>
+
+<CodeGroup tabs="Error Handling,Rate Limiting">
+  ```javascript
+// Robust error handling for API integrations
+function apiCall(endpoint, options = {}) {
+  return fetch(`https://api.finda.com/v1/${endpoint}`, {
+    ...options,
+    headers: {
+      'Authorization': `Bearer ${process.env.FINDA_API_KEY}`,
+      'Content-Type': 'application/json',
+      ...options.headers
+    }
+  })
+  .then(response => {
+    if (!response.ok) {
+      throw new Error(`API call failed: ${response.status} ${response.statusText}`);
+    }
+    return response.json();
+  })
+  .catch(error => {
+    console.error('Finda API error:', error);
+    // Implement retry logic or fallback behavior
+    throw error;
+  });
+}
+```
+  ```python
+import time
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+class RateLimitedSession:
+    def __init__(self, api_key):
+        self.session = requests.Session()
+        self.api_key = api_key
+        
+        # Configure retry strategy
+        retry = Retry(
+            total=3,
+            backoff_factor=0.3,
+            status_forcelist=[429, 500, 502, 503, 504]
+        )
+        adapter = HTTPAdapter(max_retries=retry)
+        self.session.mount('https://', adapter)
+        self.session.headers.update({
+            'Authorization': f'Bearer {api_key}',
+            'Content-Type': 'application/json'
+        })
+        
+        self.last_request = 0
+        self.min_interval = 1.0  # Minimum 1 second between requests
+    
+    def request(self, method, url, **kwargs):
+        # Rate limiting
+        elapsed = time.time() - self.last_request
+        if elapsed < self.min_interval:
+            time.sleep(self.min_interval - elapsed)
+        
+        self.last_request = time.time()
+        return self.session.request(method, url, **kwargs)
+```
+</CodeGroup>
+
+By leveraging these integrations, you can create a seamless workflow where documentation stays current with your development process and team communication.
